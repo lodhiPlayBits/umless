@@ -2,7 +2,7 @@
 User-agent: *
 Allow: /
 
-# Signed-in app and auth screens: nothing for a crawler, and they only ever render a shell.
+# Signed-in app: nothing for a crawler, and it only ever renders a shell.
 Disallow: /dashboard
 Disallow: /questions
 Disallow: /practice/
@@ -10,7 +10,7 @@ Disallow: /history
 Disallow: /takes/
 Disallow: /purchases
 Disallow: /settings
-Disallow: /sign-in
-Disallow: /sign-up
+# /sign-in and /sign-up are deliberately NOT disallowed: they send X-Robots-Tag: noindex
+# (frontend/nginx.conf), and Google has to be able to fetch them to see it.
 
 Sitemap: https://umless.in/sitemap.xml
