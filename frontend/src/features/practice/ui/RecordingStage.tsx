@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { MAX_RECORDING_MS } from '../model/recorder'
 import { recordingLabel } from '@/shared/lib/timeLabel'
 import { Banner, Button, Kbd } from '@/shared/ui'
 
@@ -23,7 +22,8 @@ function prefersReducedMotion() {
 }
 
 /** F3.3–3.4: live timer (countdown in the final minute), level meter, quiet-input hint. */
-export default function RecordingStage({ startedAt, level, onStop, onCancel, maxMs = MAX_RECORDING_MS }: RecordingStageProps) {
+/** maxMs only for a capped recording (none in the app today): then the timer counts down in the last minute. */
+export default function RecordingStage({ startedAt, level, onStop, onCancel, maxMs = Infinity }: RecordingStageProps) {
   const [elapsed, setElapsed] = useState(0)
   const [bars, setBars] = useState<number[]>(() => Array(METER_BARS).fill(0))
   const [quiet, setQuiet] = useState(false)

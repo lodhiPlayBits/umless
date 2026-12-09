@@ -31,7 +31,7 @@ Locally it runs as a single user with a JSON file and no external services. The 
 ## Features
 
 - **Questions:** an ordered list per user (add, edit, reorder, delete).
-- **Practice:** record up to 10 minutes in the browser, or up to the practice time left if that's shorter, with a live timer, level meter and a final-minute countdown.
+- **Practice:** record in the browser with no time limit, with a live timer and level meter.
 - **Transcript that keeps fillers:** Deepgram nova-3 with filler words on. Pauses of 1 s or more become `·` dots (one per full second).
 - **Summary per take:** word count, fillers by word, words per minute, fillers per minute, pause count, longest pause.
 - **History and dashboard:** past takes per question and across questions, with trends.
@@ -112,7 +112,7 @@ sequenceDiagram
     A->>A: verify Clerk JWT (RS256, issuer, expiry, azp)
     A->>R: one at a time per user (SET NX EX 180) and 30/hour cap
     A->>D: balance > 0?
-    A->>A: read body (25 MB cap), measure length with PyAV (≤ 10 min, ≤ time left)
+    A->>A: read body (100 MB cap), measure length with PyAV (≤ time left)
     A->>R: reserve free seconds under the daily cap (atomic Lua)
     A->>G: nova-3, filler_words=true, mip_opt_out=true
     G-->>A: words with timings
@@ -329,6 +329,6 @@ Automated tests use a fake recorder, so the real microphone path is checked by h
 - **Account deletion is handled by email request** for now. A Clerk `user.deleted` webhook is planned.
 - **One VM and one backend worker.** The locks are already in Redis, so scaling out is possible.
 - **The Content-Security-Policy is Report-Only** until real use shows no violations.
-- **Recordings aren't stored on the server,** so refreshing the page loses an untranscribed recording. Recordings are capped at 10 minutes and 25 MB.
+- **Recordings aren't stored on the server,** so refreshing the page loses an untranscribed recording. There is no time limit; uploads are capped at 100 MB (several hours of speech at 32 kbps).
 - **Chrome's WebM recordings have no duration metadata,** so the UI shows the measured length instead.
 - **Firefox and Safari have had less testing** than Chrome.

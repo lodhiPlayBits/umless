@@ -101,20 +101,14 @@ def test_a_recording_that_fits_exactly_is_allowed(tmp_path):
         assert (account(client)["free_seconds_left"], account(client)["seconds_left"]) == (0, 0)
 
 
-@pytest.mark.parametrize("seconds", [602.5, 3600, 7200])
-def test_over_10_minutes_is_refused_before_deepgram(tmp_path, seconds):
-    client, _ = client_for(tmp_path, seconds, NeverCalledTranscriber())
+@pytest.mark.parametrize("seconds, charged", [(602.5, 603), (3600, 3600), (7200, 7200)])
+def test_there_is_no_time_limit_long_recordings_are_transcribed_and_charged(tmp_path, seconds, charged):
+    # The 10-minute limit was removed (2026-12-09): only the practice time left bounds a take.
+    client, _ = client_for(tmp_path, seconds)
     with client:
-        response = transcribe(client)
-        assert response.status_code == 400
-        assert response.json()["code"] == "recording_too_long"
-        assert account(client)["free_seconds_left"] == FREE_SECONDS
-
-
-def test_exactly_10_minutes_is_allowed(tmp_path):
-    client, _ = client_for(tmp_path, 600.4)
-    with client:
+        set_balance(client, free=0, paid=4 * 3600)
         assert transcribe(client).status_code == 200
+        assert account(client)["seconds_left"] == 4 * 3600 - charged
 
 
 def test_unreadable_audio_is_400_before_deepgram(tmp_path):

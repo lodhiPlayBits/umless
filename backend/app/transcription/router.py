@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.concurrency import run_in_threadpool
 
 from app.auth import get_user_id
-from app.billing.packs import FREE_SILENT_SECONDS, MAX_RECORDING_SECONDS
+from app.billing.packs import FREE_SILENT_SECONDS
 from app.billing.router import get_billing
 from app.billing.store import Balance, BillingStore, charged_seconds
 from app.config import Settings
@@ -43,8 +43,8 @@ def get_transcriber(settings: Settings = Depends(get_settings)) -> Transcriber:
 
 
 async def read_body_capped(request: Request, max_bytes: int) -> bytes:
-    # Contract wording; only tests lower max_bytes, Settings.from_env always uses 25 MB.
-    too_large = ApiError(413, "audio_too_large", "The recording is larger than 25 MB.")
+    # Contract wording; only tests lower max_bytes, Settings.from_env always uses 100 MB.
+    too_large = ApiError(413, "audio_too_large", "The recording is larger than 100 MB.")
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > max_bytes:
         raise too_large
@@ -185,8 +185,8 @@ def duration_text(seconds: float) -> str:
 async def measure_and_check(
     request: Request, billing: BillingStore, user_id: str, audio: bytes
 ) -> tuple[float, int]:
-    """The recording's length, once it's known to be readable, at most 10 minutes, and no longer
-    than the user's free plus paid time; and the free seconds reserved for it under the daily
+    """The recording's length, once it's known to be readable and no longer than the user's free
+    plus paid time (there is no time limit otherwise); and the free seconds reserved for it under the daily
     cap (0 if none were needed). Every refusal happens before Deepgram is called."""
     measure = request.app.state.measure_audio
     try:
@@ -195,12 +195,6 @@ async def measure_and_check(
     except UnreadableAudio as exc:
         logger.info("Refused a transcription for %s: unreadable audio (%s)", user_id, exc)
         raise ApiError(400, "unreadable_audio", "This recording couldn't be read. Record it again.") from None
-    # A little slack: the app stops at 10:00, and containers can run a few frames longer.
-    if seconds > MAX_RECORDING_SECONDS + 2:
-        logger.info("Refused a transcription for %s: %.0f s is over the limit", user_id, seconds)
-        raise ApiError(
-            400, "recording_too_long", f"This recording is {duration_text(seconds)} long; the limit is 10 minutes."
-        )
     balance = await run_in_threadpool(billing.balance, user_id)
     if charged_seconds(seconds) > balance.total_seconds:
         raise ApiError(

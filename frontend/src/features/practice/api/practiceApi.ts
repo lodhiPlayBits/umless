@@ -98,7 +98,8 @@ export function transcribeFailure(error: unknown): TranscribeFailure {
     }
   }
   if (code === 'recording_too_long') {
-    return { title: 'This recording is over 10 minutes', detail: 'Record a shorter answer. Your recording is still in this tab to download.', canRetry: false }
+    // Older servers only: the current one has no time limit.
+    return { title: 'This recording is too long', detail: 'Record a shorter answer. Your recording is still in this tab to download.', canRetry: false }
   }
   if (code === 'unreadable_audio') {
     return { title: "This recording couldn't be read", detail: 'Record it again. If it keeps happening, try another browser.', canRetry: false }
@@ -118,7 +119,7 @@ export function transcribeFailure(error: unknown): TranscribeFailure {
     }
   }
   if (code === 'audio_too_large') {
-    return { title: 'This recording is over 25 MB', detail: 'Record a shorter answer.', canRetry: false }
+    return { title: 'This recording is over 100 MB', detail: 'Record a shorter answer, or download this one. Your recording is still in this tab.', canRetry: false }
   }
   // Sending the same take again can't fix these.
   const retryable = code !== 'unsupported_audio_type' && code !== 'invalid_host'

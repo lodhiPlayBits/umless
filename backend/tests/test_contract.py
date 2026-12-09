@@ -19,7 +19,7 @@ from app.transcription.router import get_transcriber
 schema = schemathesis.pytest.from_fixture("contract_schema")
 
 AUDIO = b"\x00\x01fake-audio-bytes\xff"
-MAX_AUDIO_BYTES = 26_214_400
+MAX_AUDIO_BYTES = 104_857_600
 MISSING_ID = "3f2c8a9e-6b1d-4c0e-9a57-2d8e1f4b7c10"
 
 

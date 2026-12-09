@@ -26,7 +26,7 @@ function plans(): Plan[] {
       was: pack.wasPrice,
       tag: pack.wasPrice ? OFFER_LABEL : undefined,
       per: `${pack.minutes} minutes · never expires`,
-      points: [`${pack.time.replace(/^\w/, (c) => c.toUpperCase())}`, 'Answers up to 10 minutes each', ...INCLUDED.slice(0, 2)],
+      points: [`${pack.time.replace(/^\w/, (c) => c.toUpperCase())}`, 'No time limit on answers', ...INCLUDED.slice(0, 2)],
       featured: pack === best,
     })),
   ]

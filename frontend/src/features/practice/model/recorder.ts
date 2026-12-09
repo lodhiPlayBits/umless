@@ -1,4 +1,7 @@
-export const MAX_RECORDING_MS = 10 * 60 * 1000
+// No time limit on recordings (owner's decision, 2026-12-09): a recording runs until Stop, or until
+// the browser ends the mic. The server's upload cap (100 MB) is the only size bound; at this bitrate
+// that is several hours of speech.
+export const AUDIO_BITS_PER_SECOND = 32_000
 
 // "Raw voice": browser processing can soften short sounds like "um".
 export const AUDIO_CONSTRAINTS = {
@@ -27,7 +30,7 @@ export class RecorderError extends Error {
   }
 }
 
-/** Why a recording ended without stop(): the time cap, or the browser ending the mic (E4). */
+/** Why a recording ended without stop(): an explicit maxMs (tests only), or the browser ending the mic (E4). */
 export type AutoStopReason = 'limit' | 'device-lost'
 
 export interface Recording {
@@ -122,7 +125,8 @@ export async function startRecording(
   const picked = pickMimeType()
   let recorder: MediaRecorder
   try {
-    recorder = picked ? new MediaRecorder(stream, { mimeType: picked }) : new MediaRecorder(stream)
+    const settings = { audioBitsPerSecond: AUDIO_BITS_PER_SECOND }
+    recorder = picked ? new MediaRecorder(stream, { mimeType: picked, ...settings }) : new MediaRecorder(stream, settings)
   } catch (error) {
     releaseMicrophone()
     throw new RecorderError(`Could not start recording: ${(error as Error)?.message ?? error}`)
@@ -173,10 +177,14 @@ export async function startRecording(
     return stopped
   }
 
-  const autoStopTimer = setTimeout(() => {
-    limitReached = true
-    requestStop()
-  }, options.maxMs ?? MAX_RECORDING_MS)
+  // Only with an explicit maxMs; the app passes none, so a recording never stops by itself.
+  const autoStopTimer =
+    options.maxMs !== undefined
+      ? setTimeout(() => {
+          limitReached = true
+          requestStop()
+        }, options.maxMs)
+      : undefined
 
   try {
     recorder.start(1000)

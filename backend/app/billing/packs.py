@@ -15,8 +15,8 @@ LAUNCH_OFFER = True
 NORMAL_FREE_SECONDS = 20 * 60
 OFFER_FREE_SECONDS = 60 * 60
 FREE_SECONDS = OFFER_FREE_SECONDS if LAUNCH_OFFER else NORMAL_FREE_SECONDS
-# The longest recording the server transcribes (the app stops recording at 10:00).
-MAX_RECORDING_SECONDS = 10 * 60
+# No time limit on a recording (owner's decision, 2026-12-09). The upload cap (Settings.max_body_bytes)
+# and the user's practice time are the only bounds.
 # Deepgram bills every recording, words or not, so takes are charged even when silent. The one
 # exception: shorter than this with no words, which is what a muted or failed mic looks like.
 FREE_SILENT_SECONDS = 15

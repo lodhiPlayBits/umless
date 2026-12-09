@@ -8,7 +8,7 @@ export const BUSINESS = {
   site: 'https://umless.in',
 }
 
-export const LAST_UPDATED = '3 November 2026'
+export const LAST_UPDATED = '9 December 2026'
 
 /**
  * The launch offer (owner's decision, 2026-11-03): 60 free minutes and 40% off both packs, until

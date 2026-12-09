@@ -234,7 +234,7 @@ def test_body_over_limit_uses_audio_too_large_error_body():
     assert response.status_code == 413
     assert response.json() == {
         "code": "audio_too_large",
-        "detail": "The recording is larger than 25 MB.",
+        "detail": "The recording is larger than 100 MB.",
     }
 
 
