@@ -59,15 +59,16 @@ server {
 
     limit_conn conn_limit 20;
 
-    # Raw audio body, up to the backend's 25 MB cap (a little slack so the backend,
-    # not nginx, answers with its own 413 body). Deepgram may take up to 60 s.
+    # Raw audio body, up to the backend's 100 MB cap (a little slack so the backend,
+    # not nginx, answers with its own 413 body). No time limit on recordings, so a long take
+    # can take minutes to upload and transcribe (Deepgram timeout 600 s).
     location = /api/transcriptions {
         limit_req zone=transcribe_limit burst=3 nodelay;
-        client_max_body_size 26m;
+        client_max_body_size 101m;
         proxy_pass http://umless_backend;
         include /etc/nginx/snippets/proxy-common.conf;
-        proxy_read_timeout 90s;
-        proxy_send_timeout 90s;
+        proxy_read_timeout 660s;
+        proxy_send_timeout 660s;
     }
 
     location /api/ {

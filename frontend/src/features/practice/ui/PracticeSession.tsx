@@ -4,7 +4,6 @@ import Toast from '@/shared/ui/Toast'
 import type { PracticeQuestion } from '../api/practiceApi'
 import type { TakesApi } from '@/features/takes'
 import { usePracticeSession } from '../model/usePracticeSession'
-import { limitedByTimeLeft } from '../model/recordingLimit'
 import type { PracticeDeps } from '../model/usePracticeSession'
 import PracticeDialogs from './PracticeDialogs'
 import PracticeHeader from './PracticeHeader'
@@ -51,7 +50,6 @@ export default function PracticeSession({ practice, serverUp, takes, ...deps }: 
           question={session.question}
           serverUp={serverUp}
           takes={takes}
-          limitMs={session.limitMs}
           onStart={actions.start}
         />
       )}
@@ -62,7 +60,6 @@ export default function PracticeSession({ practice, serverUp, takes, ...deps }: 
         <RecordingStage
           startedAt={stage.startedAt}
           level={session.readLevel}
-          maxMs={session.limitMs}
           onStop={actions.stop}
           onCancel={actions.cancelTake}
         />
@@ -74,7 +71,6 @@ export default function PracticeSession({ practice, serverUp, takes, ...deps }: 
           take={take}
           audioUrl={audioUrl}
           audioName={session.audioName}
-          limitedByTime={limitedByTimeLeft(session.limitMs)}
           onTranscribe={actions.transcribe}
           onRecordAgain={actions.recordAgain}
           onAudioDownloaded={actions.audioDownloaded}

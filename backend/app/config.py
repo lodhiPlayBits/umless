@@ -30,8 +30,9 @@ DEEPGRAM_PARAMS = {
 class Settings:
     deepgram_api_key: str | None = field(default=None, repr=False)
     transcriber: str = "deepgram"
-    deepgram_timeout_seconds: float = 60.0
-    max_body_bytes: int = 25 * 1024 * 1024
+    # No time limit on recordings: long takes need a long Deepgram call and a big upload.
+    deepgram_timeout_seconds: float = 600.0
+    max_body_bytes: int = 100 * 1024 * 1024
     data_file: Path = DEFAULT_DATA_FILE
     # Set (from DB_HOST etc.): questions live in MySQL. Unset: in data_file (local, one user).
     database_url: URL | None = field(default=None, repr=False)

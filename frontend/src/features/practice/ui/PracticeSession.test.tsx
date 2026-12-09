@@ -219,13 +219,12 @@ describe('PracticeSession review', () => {
     )
   })
 
-  it('explains a stop at the 10-minute limit', async () => {
+  it('starts recording with no time limit', async () => {
     const s = setup()
+    expect(screen.getByText(/No time limit/)).toBeInTheDocument()
     await s.user.click(startBtn())
     await stopBtn()
-    act(() => s.autoStop()(audio(), 'limit'))
-    expect(await screen.findByText('Stopped at the 10-minute limit')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Transcribe' })).toBeInTheDocument()
+    expect(s.startRecording).toHaveBeenCalledWith(expect.not.objectContaining({ maxMs: expect.anything() }))
   })
 
   it('explains a disconnected microphone and the kept duration', async () => {
@@ -263,7 +262,7 @@ describe('PracticeSession transcription', () => {
     ['unreachable', 0, undefined, "Can't reach the umless server"],
     ['failed', 502, 'transcription_failed', 'Transcription failed'],
     ['unavailable', 503, 'transcription_unavailable', 'Transcription is unavailable'],
-    ['too large', 413, 'audio_too_large', 'This recording is over 25 MB'],
+    ['too large', 413, 'audio_too_large', 'This recording is over 100 MB'],
     ['empty', 400, 'empty_audio', 'Nothing was recorded'],
   ]
   for (const [name, status, code, title] of failures) {
@@ -355,9 +354,9 @@ describe('PracticeSession leave confirmation', () => {
     await s.user.click(screen.getByRole('button', { name: 'Cancel take' }))
     expect(screen.getByRole('alertdialog', { name: 'Stop and discard this recording?' })).toBeInTheDocument()
 
-    act(() => s.autoStop()(audio(), 'limit'))
+    act(() => s.autoStop()(audio(), 'device-lost'))
 
-    expect(await screen.findByText('Stopped at the 10-minute limit')).toBeInTheDocument()
+    expect(await screen.findByText('Recording stopped: the microphone was disconnected')).toBeInTheDocument()
     expect(screen.queryByRole('alertdialog', { name: 'Stop and discard this recording?' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Transcribe' })).toBeInTheDocument()
   })
@@ -451,36 +450,20 @@ describe('PracticeSession out of practice time', () => {
   })
 })
 
-describe('PracticeSession recording limit', () => {
+describe('PracticeSession has no recording limit', () => {
   afterEach(() => resetAccount())
 
-  it('stops a recording at the practice time left, so every last second can be used', async () => {
-    setAccount({ metered: true, free_seconds_left: 60, seconds_left: 180, packs: [] }) // 4 minutes
-    const s = setup()
-    expect(screen.getByText(/Up to 3:59, the practice time you have left/)).toBeInTheDocument()
-
-    await s.user.click(startBtn())
-    await stopBtn()
-    expect(s.startRecording).toHaveBeenCalledWith(expect.objectContaining({ maxMs: 239_000 }))
-    // The recorder reports hitting that limit like the 10-minute one.
-    act(() => s.autoStop()(audio(), 'limit'))
-    expect(await screen.findByText('Stopped when your practice time ran out')).toBeInTheDocument()
-    expect(screen.getByText(/uses all the time you had left/)).toBeInTheDocument()
-    expect(screen.queryByText('Stopped at the 10-minute limit')).not.toBeInTheDocument()
-  })
-
   it.each([
+    ['a few minutes of practice time left', { metered: true, free_seconds_left: 60, seconds_left: 180, packs: [] }],
     ['plenty of time left', { metered: true, free_seconds_left: 3600, seconds_left: 7200, packs: [] }],
-    ['no time left (it can still be recorded, then time bought)', { metered: true, free_seconds_left: 0, seconds_left: 0, packs: [] }],
+    ['no time left', { metered: true, free_seconds_left: 0, seconds_left: 0, packs: [] }],
     ['nothing metered (local use)', { metered: false, free_seconds_left: 0, seconds_left: 0, packs: [] }],
-  ])('keeps the 10-minute limit with %s', async (_, account) => {
+  ])('never caps a recording, with %s', async (_, account) => {
     setAccount(account)
     const s = setup()
-    expect(screen.getByText(/Up to 10 minutes/)).toBeInTheDocument()
+    expect(screen.getByText(/No time limit/)).toBeInTheDocument()
     await s.user.click(startBtn())
     await stopBtn()
-    expect(s.startRecording).toHaveBeenCalledWith(expect.objectContaining({ maxMs: 600_000 }))
-    act(() => s.autoStop()(audio(), 'limit'))
-    expect(await screen.findByText('Stopped at the 10-minute limit')).toBeInTheDocument()
+    expect(s.startRecording).toHaveBeenCalledWith(expect.not.objectContaining({ maxMs: expect.anything() }))
   })
 })

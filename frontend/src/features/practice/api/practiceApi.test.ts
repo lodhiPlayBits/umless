@@ -32,7 +32,7 @@ describe('transcribeFailure', () => {
   })
 
   it('maps recording_too_long and unreadable_audio, with no pointless retry', () => {
-    expect(transcribeFailure(err(400, 'recording_too_long'))).toMatchObject({ title: 'This recording is over 10 minutes', canRetry: false })
+    expect(transcribeFailure(err(400, 'recording_too_long'))).toMatchObject({ title: 'This recording is too long', canRetry: false })
     expect(transcribeFailure(err(400, 'unreadable_audio'))).toMatchObject({ title: "This recording couldn't be read", canRetry: false })
   })
 
@@ -44,9 +44,9 @@ describe('transcribeFailure', () => {
     expect(transcribeFailure(err(503, 'transcription_unavailable')).title).toBe('Transcription is unavailable')
   })
 
-  it('maps 413 audio_too_large to "over 25 MB" and not retryable', () => {
+  it('maps 413 audio_too_large to "over 100 MB" and not retryable', () => {
     expect(transcribeFailure(err(413, 'audio_too_large'))).toMatchObject({
-      title: 'This recording is over 25 MB',
+      title: 'This recording is over 100 MB',
       canRetry: false,
     })
   })

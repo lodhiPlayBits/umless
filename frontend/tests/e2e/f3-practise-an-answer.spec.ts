@@ -125,31 +125,20 @@ test('F3.3 Cancel take asks first, and Discard returns to the ready screen', asy
   await expect(downloadAudio(page)).toHaveCount(0)
 })
 
-test('F3.4 in the final minute the timer reads "Time left" in the warning colour and a screen-reader announcement plays', async ({
+test('F3.4 there is no time limit: past 10 minutes the timer keeps counting up and the recording continues', async ({
   page,
   request,
 }) => {
   await page.clock.install()
   await openPractice(page, request)
+  await expect(page.getByText(/No time limit/)).toBeVisible()
   await startRecording(page)
-  await expect(page.getByRole('timer')).toHaveText(/^0:\d\d$/)
-
-  await page.clock.fastForward('09:13')
+  await page.clock.fastForward('10:30')
 
   const timer = page.getByRole('timer')
-  await expect(timer).toHaveText(/^Time left 0:\d\d$/)
-  await expect(timer).toHaveClass(/warn/)
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: '1 minute left' })).toHaveCount(1)
-})
-
-test('F3.4 at 0:10 left the announcement changes to "10 seconds left"', async ({ page, request }) => {
-  await page.clock.install()
-  await openPractice(page, request)
-  await startRecording(page)
-  await page.clock.fastForward('09:13')
-  await expect(page.getByRole('timer')).toHaveText(/^Time left/)
-  await page.clock.fastForward('00:40')
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: '10 seconds left' })).toHaveCount(1)
+  await expect(timer).toHaveText(/^1\d:\d\d$/)
+  await expect(timer).not.toHaveText(/Time left/)
+  await expect(stopButton(page)).toBeVisible()
 })
 
 test('F3.5 Stop opens the review with the player, the duration and no auto-stop notice', async ({ page, request }) => {
@@ -159,23 +148,6 @@ test('F3.5 Stop opens the review with the player, the duration and no auto-stop 
   await expect(page.locator('audio')).toBeVisible()
   await expect(page.locator('.player .time')).toHaveText(/^0:0\d$/)
   await expect(page.getByText('Stopped at the 10-minute limit')).toHaveCount(0)
-})
-
-test('F3.5 at 10:00 the recording stops by itself with the "Stopped at the 10-minute limit" notice', async ({
-  page,
-  request,
-}) => {
-  await page.clock.install()
-  await openPractice(page, request)
-  await startRecording(page)
-  // Real time for the fake microphone to produce audio; the 10 minutes themselves are fast-forwarded.
-  await page.waitForTimeout(1500)
-  await page.clock.fastForward('09:13')
-  await page.clock.fastForward('01:00')
-
-  await expect(page.getByText('Stopped at the 10-minute limit')).toBeVisible()
-  await expect(transcribeButton(page)).toBeVisible()
-  await expect(stopButton(page)).toHaveCount(0)
 })
 
 test('F3.6 the review offers Transcribe, Record again, Download audio and a not-saved reminder', async ({ page, request }) => {
@@ -356,7 +328,7 @@ test('E10 transcription unavailable (503) says so, keeps the recording and offer
   await expect(downloadAudio(page)).toBeVisible()
 })
 
-test('E11 a too-large recording (413) says it is over 25 MB, keeps it and offers Record again and Download audio', async ({
+test('E11 a too-large recording (413) says it is over 100 MB, keeps it and offers Record again and Download audio', async ({
   page,
   request,
 }) => {
@@ -365,7 +337,7 @@ test('E11 a too-large recording (413) says it is over 25 MB, keeps it and offers
   await recordAndStop(page)
   await transcribeButton(page).click()
 
-  await expect(page.getByText('This recording is over 25 MB')).toBeVisible()
+  await expect(page.getByText('This recording is over 100 MB')).toBeVisible()
   await expect(page.getByText(/Record a shorter answer/)).toBeVisible()
   await expect(page.locator('audio')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Record again' })).toBeVisible()

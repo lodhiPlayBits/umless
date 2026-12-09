@@ -25,7 +25,7 @@ export const HERO = {
 
 export const STEPS: FeatureItem[] = [
   { icon: 'list', title: "Add what you'll say", body: 'An interview question, a presentation opener, a speech, a pitch. Type your own, or start with one of our examples.' },
-  { icon: 'mic', title: 'Say it out loud', body: "Press record and say it like it's the real thing. Up to 10 minutes." },
+  { icon: 'mic', title: 'Say it out loud', body: "Press record and say it like it's the real thing. No time limit." },
   { icon: 'highlight', title: 'See every um', body: 'Get a transcript with fillers highlighted, pauses marked and your pace.' },
 ]
 
@@ -76,14 +76,14 @@ export const FAQ: FaqItem[] = [
     answer: "No. Your audio is sent to our speech-to-text provider only to make the transcript, and it isn't kept for training. The transcript is saved to your account. Download the audio if you want to keep it.",
   },
   { question: 'Which browsers work?', answer: 'We build for current Chrome and Edge on desktop, and Chrome on Android. Firefox and Safari should work but are not fully tested yet.' },
-  { question: 'How long can an answer be?', answer: "Up to 10 minutes. You'll see a countdown in the last minute." },
+  { question: 'How long can an answer be?', answer: 'As long as you like: there is no time limit. Transcribing uses the length of the recording from your practice time.' },
   { question: 'Which languages are supported?', answer: 'English for now.' },
 ]
 
 export const PRICING_FAQ: FaqItem[] = [
   {
     question: 'How is practice time counted?',
-    answer: `By the second, for what you actually record: a 1-minute answer uses 1 minute. Your ${FREE_MINUTES} free minutes are used first, then any time you've bought. Recording again without transcribing costs nothing. One recording can be up to 10 minutes.`,
+    answer: `By the second, for what you actually record: a 1-minute answer uses 1 minute. Your ${FREE_MINUTES} free minutes are used first, then any time you've bought. Recording again without transcribing costs nothing. There is no time limit on a recording.`,
   },
   { question: 'What if no words are heard?', answer: "If the recording is under 15 seconds, it isn't charged (that's usually a muted mic). Longer recordings use their time even without words, because the speech service still processes them." },
   { question: 'Does practice time expire?', answer: 'No. Time you buy stays on your account until you use it.' },
@@ -102,7 +102,7 @@ export function pricingRows(): CompareRow[] {
     { label: 'Price', free: '₹0', packs: PRICING.packs.map((p) => p.price) },
     { label: 'Practice', free: `${FREE_MINUTES} minutes`, packs: PRICING.packs.map((p) => `${p.minutes} minutes`) },
     { label: 'Cost per minute', free: '—', packs: PRICING.packs.map((p) => perMinute(p.rupees, p.minutes)) },
-    { label: 'Longest answer', free: '10 min', packs: PRICING.packs.map(() => '10 min') },
+    { label: 'Longest answer', free: 'No limit', packs: PRICING.packs.map(() => 'No limit') },
     { label: 'Fillers, pauses and pace', free: true, packs: PRICING.packs.map((): CompareCell => true) },
     { label: 'Past takes saved', free: true, packs: PRICING.packs.map((): CompareCell => true) },
     { label: 'Download audio and transcript', free: true, packs: PRICING.packs.map((): CompareCell => true) },

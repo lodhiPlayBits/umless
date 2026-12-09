@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   AUDIO_CONSTRAINTS,
-  MAX_RECORDING_MS,
+  AUDIO_BITS_PER_SECOND,
   MIME_TYPE_PREFERENCE,
   RecorderError,
   extensionFor,
@@ -80,8 +80,8 @@ afterEach(() => {
 })
 
 describe('constants', () => {
-  it('caps recordings at ten minutes', () => {
-    expect(MAX_RECORDING_MS).toBe(600000)
+  it('records speech at 32 kbps, so hours of audio stay under the 100 MB upload cap', () => {
+    expect(AUDIO_BITS_PER_SECOND).toBe(32_000)
   })
 
   it('turns browser audio processing off', () => {
@@ -176,7 +176,7 @@ describe('startRecording', () => {
     const { stream } = makeStream()
     setGetUserMedia(vi.fn().mockResolvedValue(stream))
     const handle = await startRecording()
-    expect(recorder().args).toEqual([stream, { mimeType: 'audio/webm;codecs=opus' }])
+    expect(recorder().args).toEqual([stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32_000 }])
     expect(recorder().start).toHaveBeenCalledWith(1000)
     expect(handle.mimeType).toBe('audio/webm;codecs=opus')
   })
@@ -186,7 +186,7 @@ describe('startRecording', () => {
     const { stream } = makeStream()
     setGetUserMedia(vi.fn().mockResolvedValue(stream))
     await startRecording()
-    expect(recorder().args).toEqual([stream])
+    expect(recorder().args).toEqual([stream, { audioBitsPerSecond: 32_000 }])
   })
 
   it('stop() waits for onstop and returns every chunk, including a late one', async () => {
@@ -258,15 +258,13 @@ describe('startRecording', () => {
     expect(onAutoStop).not.toHaveBeenCalled()
   })
 
-  it('defaults the auto-stop limit to MAX_RECORDING_MS', async () => {
+  it('has no time limit: without maxMs a recording never stops by itself', async () => {
     vi.useFakeTimers()
     const { stream } = makeStream()
     setGetUserMedia(vi.fn().mockResolvedValue(stream))
     const onAutoStop = vi.fn()
     await startRecording({ onAutoStop })
-    await vi.advanceTimersByTimeAsync(MAX_RECORDING_MS - 1)
+    await vi.advanceTimersByTimeAsync(3 * 60 * 60 * 1000) // three hours
     expect(onAutoStop).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(1)
-    expect(onAutoStop).toHaveBeenCalledTimes(1)
   })
 })

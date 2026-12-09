@@ -14,9 +14,9 @@ import redis.asyncio
 
 logger = logging.getLogger(__name__)
 
-# Long enough for a slow 25 MB upload plus Deepgram's 60 s timeout; a crashed request frees
+# Long enough for a slow 100 MB upload plus Deepgram's 600 s timeout; a crashed request frees
 # the user again after this.
-LOCK_SECONDS = 180
+LOCK_SECONDS = 900
 WINDOW_SECONDS = 3600
 
 # Deletes the lock only if it still holds this request's token: one that expired and was

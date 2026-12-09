@@ -281,8 +281,8 @@ def test_settings_defaults():
 
     assert s.deepgram_api_key is None
     assert s.transcriber == "deepgram"
-    assert s.deepgram_timeout_seconds == 60.0
-    assert s.max_body_bytes == 25 * 1024 * 1024
+    assert s.deepgram_timeout_seconds == 600.0
+    assert s.max_body_bytes == 100 * 1024 * 1024
 
 
 def test_settings_from_env_reads_environment(monkeypatch):

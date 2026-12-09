@@ -95,8 +95,8 @@ export interface paths {
         /**
          * Transcribe a recording, keeping fillers and marking pauses
          * @description The request body is the raw audio from MediaRecorder (no multipart). Media type
-         *     parameters such as `;codecs=opus` are allowed and ignored. Bodies over 25 MB
-         *     (26,214,400 bytes) are rejected with 413 without reading the rest. The audio is sent to
+         *     parameters such as `;codecs=opus` are allowed and ignored. Bodies over 100 MB
+         *     (104,857,600 bytes) are rejected with 413 without reading the rest. The audio is sent to
          *     Deepgram nova-3 with `filler_words=true`, `smart_format=true`, `language=en` and
          *     `mip_opt_out=true`, and is not stored. Silence returns 200 with empty `text` and
          *     `words` (shown as `result-empty`).
@@ -108,8 +108,8 @@ export interface paths {
          *
          *     On a metered server (getAccount `metered`), the server first measures the recording's
          *     length itself and refuses, before Deepgram is called, audio it can't read
-         *     (`unreadable_audio`), recordings over 10 minutes (`recording_too_long`) and recordings
-         *     longer than the user's free plus paid time left (402). The transcription then deducts
+         *     (`unreadable_audio`) and recordings longer than the user's free plus paid time left (402).
+         *     There is no time limit otherwise (`recording_too_long` is no longer sent). The transcription then deducts
          *     exactly the measured length, rounded up to a second: free minutes first, then paid time.
          *     Recordings with no words are charged too (Deepgram bills them), except those under 15
          *     seconds, which is what a muted microphone looks like.
@@ -461,8 +461,8 @@ export interface components {
         };
         /**
          * Format: binary
-         * @description Raw audio bytes, 1 byte to 25 MB (26,214,400 bytes). An empty body is a 400 `empty_audio`;
-         *     a larger one is a 413 `audio_too_large`. The 25 MB cap isn't a `maxLength` keyword because
+         * @description Raw audio bytes, 1 byte to 100 MB (104,857,600 bytes). An empty body is a 400 `empty_audio`;
+         *     a larger one is a 413 `audio_too_large`. The 100 MB cap isn't a `maxLength` keyword because
          *     test tools apply it to characters and can't generate a body that large.
          */
         AudioBody: string;
@@ -1219,8 +1219,7 @@ export interface operations {
             };
             /**
              * @description The body was empty (`empty_audio`, shown as `practice-empty`); on a metered server the
-             *     audio couldn't be read (`unreadable_audio`) or is over 10 minutes long
-             *     (`recording_too_long`); or the Host header is not localhost/127.0.0.1 (`invalid_host`).
+             *     audio couldn't be read (`unreadable_audio`); or the Host header is not localhost/127.0.0.1 (`invalid_host`).
              */
             400: {
                 headers: {
@@ -1268,7 +1267,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The body is larger than 25 MB. */
+            /** @description The body is larger than 100 MB. */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -1277,7 +1276,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "code": "audio_too_large",
-                     *       "detail": "The recording is larger than 25 MB."
+                     *       "detail": "The recording is larger than 100 MB."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
